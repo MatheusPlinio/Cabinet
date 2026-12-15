@@ -215,6 +215,37 @@ export async function onInstallProgress(handler: (progress: InstallProgress) => 
   return listen<InstallProgress>("emulator-install", (event) => handler(event.payload));
 }
 
+export type CoverFetchResult = {
+  found: number;
+  missing: number;
+  skipped: number;
+};
+
+export type CoverProgress = {
+  emulatorId: string;
+  done: number;
+  total: number;
+};
+
+export async function onCoverProgress(handler: (progress: CoverProgress) => void): Promise<() => void> {
+  const host = window as Window & { __TAURI_INTERNALS__?: unknown };
+  if (!host.__TAURI_INTERNALS__) return () => {};
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<CoverProgress>("cover-fetch", (event) => handler(event.payload));
+}
+
+export async function fetchCovers(
+  emulatorId: string,
+  onProgress: (progress: CoverProgress) => void,
+): Promise<CoverFetchResult> {
+  const stop = await onCoverProgress(onProgress);
+  try {
+    return await invoke("fetch_covers", { emulatorId });
+  } finally {
+    stop();
+  }
+}
+
 export function pickPath(kind: PickKind): Promise<string | null> {
   return invoke("pick_path", { kind });
 }

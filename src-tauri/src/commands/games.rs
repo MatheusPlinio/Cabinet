@@ -1,10 +1,27 @@
 use std::path::Path;
 
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 
+use crate::covers;
 use crate::db::{self, Db};
 use crate::launch;
 use crate::models::{Game, GameDraft, GameInput};
+
+#[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CoverProgress {
+    emulator_id: String,
+    done: u32,
+    total: u32,
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CoverFetchResult {
+    pub found: u32,
+    pub missing: u32,
+    pub skipped: u32,
+}
 
 pub fn timestamp() -> String {
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
@@ -61,6 +78,80 @@ pub fn delete_game(app: AppHandle, state: State<'_, Db>, id: String) -> Result<(
         db::discard_cover(&app, &path);
     }
     Ok(())
+}
+
+#[tauri::command]
+pub async fn fetch_covers(
+    app: AppHandle,
+    state: State<'_, Db>,
+    emulator_id: String,
+) -> Result<CoverFetchResult, String> {
+    let emulator_id = emulator_id.trim().to_string();
+    if emulator_id.is_empty() {
+        return Err("Emulador não encontrado.".into());
+    }
+    let (profile_id, pending, skipped) = {
+        let conn = db::lock(&state)?;
+        let emulator = db::emulator(&conn, &emulator_id)?;
+        let pending = db::games_missing_cover(&conn, &emulator_id)?;
+        let skipped = db::count_games_with_cover(&conn, &emulator_id)?;
+        (emulator.profile_id, pending, skipped)
+    };
+    if covers::playlists(&profile_id).is_none() {
+        return Err("Este emulador não tem capas no Libretro.".into());
+    }
+
+    let client = covers::client()?;
+    let total = u32::try_from(pending.len()).unwrap_or(u32::MAX);
+    emit_cover_progress(&app, &emulator_id, 0, total);
+    let mut found = 0u32;
+    let mut missing = 0u32;
+    for (index, game) in pending.iter().enumerate() {
+        let downloaded = covers::pull(&client, &profile_id, game.rom_path.as_deref(), &game.title).await?;
+        let saved = match downloaded {
+            Some(file) => store_fetched_cover(&app, &state, &game.id, file.path())?,
+            None => false,
+        };
+        if saved {
+            found += 1;
+        } else {
+            missing += 1;
+        }
+        let done = u32::try_from(index + 1).unwrap_or(total);
+        emit_cover_progress(&app, &emulator_id, done, total);
+    }
+    Ok(CoverFetchResult { found, missing, skipped })
+}
+
+fn store_fetched_cover(app: &AppHandle, state: &State<'_, Db>, game_id: &str, source: &Path) -> Result<bool, String> {
+    let source = source.to_str().ok_or("Não foi possível baixar as capas.")?;
+    let stored = db::store_cover(app, game_id, Some(source), None)?;
+    let Some(path) = stored else {
+        return Ok(false);
+    };
+    let conn = db::lock(state)?;
+    match db::set_cover_path(&conn, game_id, &path) {
+        Ok(true) => Ok(true),
+        Ok(false) => {
+            db::discard_cover(app, &path);
+            Ok(false)
+        }
+        Err(error) => {
+            db::discard_cover(app, &path);
+            Err(error)
+        }
+    }
+}
+
+fn emit_cover_progress(app: &AppHandle, emulator_id: &str, done: u32, total: u32) {
+    let _ = app.emit(
+        "cover-fetch",
+        CoverProgress {
+            emulator_id: emulator_id.to_string(),
+            done,
+            total,
+        },
+    );
 }
 
 fn normalize_game(conn: &rusqlite::Connection, input: GameInput) -> Result<GameDraft, String> {

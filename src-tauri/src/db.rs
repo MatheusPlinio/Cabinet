@@ -209,6 +209,44 @@ pub fn games_using_emulator(conn: &Connection, id: &str) -> Result<i64, String> 
     .map_err(db_err)
 }
 
+pub fn games_missing_cover(conn: &Connection, emulator_id: &str) -> Result<Vec<Game>, String> {
+    let sql = format!(
+        "SELECT {GAME_COLUMNS} FROM games
+         WHERE emulator_id = ?1 AND (cover_path IS NULL OR trim(cover_path) = '')
+         ORDER BY title COLLATE NOCASE"
+    );
+    let mut statement = conn.prepare(&sql).map_err(db_err)?;
+    let games = statement
+        .query_map(params![emulator_id], map_game)
+        .map_err(db_err)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(db_err)?;
+    Ok(games)
+}
+
+pub fn count_games_with_cover(conn: &Connection, emulator_id: &str) -> Result<u32, String> {
+    let count: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM games
+             WHERE emulator_id = ?1 AND cover_path IS NOT NULL AND trim(cover_path) != ''",
+            params![emulator_id],
+            |row| row.get(0),
+        )
+        .map_err(db_err)?;
+    Ok(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+pub fn set_cover_path(conn: &Connection, id: &str, path: &str) -> Result<bool, String> {
+    let changed = conn
+        .execute(
+            "UPDATE games SET cover_path = ?1
+             WHERE id = ?2 AND (cover_path IS NULL OR trim(cover_path) = '')",
+            params![path, id],
+        )
+        .map_err(db_err)?;
+    Ok(changed > 0)
+}
+
 pub fn insert_emulator(conn: &Connection, id: &str, draft: &EmulatorDraft, created_at: &str) -> Result<(), String> {
     conn.execute(
         "INSERT INTO emulators (

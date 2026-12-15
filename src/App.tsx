@@ -6,6 +6,7 @@ import {
   deleteGame,
   errorMessage,
   coverUrl,
+  fetchCovers,
   gameToInput,
   installCatalogEmulator,
   launchEmulator,
@@ -23,6 +24,7 @@ import {
   updateEmulator,
   updateGame,
   type CatalogEmulator,
+  type CoverFetchResult,
   type Emulator,
   type EmulatorInput,
   type EmulatorProfile,
@@ -58,8 +60,8 @@ type Pending = {
 };
 type UpdateNotice =
   | { kind: "ready"; version: string; notes: string | null }
-  | { kind: "progress"; label: string }
-  | { kind: "message"; text: string };
+  | { kind: "progress"; label: string; title?: string }
+  | { kind: "message"; text: string; title?: string };
 
 export default function App() {
   const [games, setGames] = useState<Game[]>([]);
@@ -345,6 +347,26 @@ export default function App() {
     void dismissAppUpdate();
   }
 
+  async function downloadCovers(emulatorId: string) {
+    if (updateRef.current?.kind === "progress") return;
+    setMenuOpen(false);
+    setUpdateNotice({ kind: "progress", title: "Capas", label: "Baixando capas…" });
+    try {
+      const result = await fetchCovers(emulatorId, (progress) => {
+        setUpdateNotice({
+          kind: "progress",
+          title: "Capas",
+          label: `Baixando capas… ${progress.done} de ${progress.total}`,
+        });
+      });
+      await refresh();
+      setUpdateNotice({ kind: "message", title: "Capas", text: coverSummary(result) });
+    } catch (cause) {
+      await refresh().catch(() => {});
+      setUpdateNotice({ kind: "message", title: "Capas", text: errorMessage(cause) });
+    }
+  }
+
   async function lookForUpdate() {
     askedUpdate.current = true;
     setMenuOpen(false);
@@ -483,6 +505,10 @@ export default function App() {
     if (entry.id === "add-emulator") {
       setMenuOpen(false);
       setEditor({ kind: "emulator", emulator: null });
+      return;
+    }
+    if (entry.id === "covers" && optionsSystem?.kind === "emulator") {
+      void downloadCovers(optionsSystem.emulatorId);
       return;
     }
     if (entry.id === "launch-emulator" && optionsSystem?.kind === "emulator") {
@@ -910,12 +936,12 @@ export default function App() {
             className="modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Atualização"
+            aria-label={noticeHeading(updateNotice)}
             data-pad-scope="update"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="modal-head">
-              <h2>{updateNotice.kind === "ready" ? `Nova versão ${updateNotice.version}` : "Atualização"}</h2>
+              <h2>{noticeHeading(updateNotice)}</h2>
             </div>
             {updateNotice.kind === "ready" ? (
               <p className="confirm-copy">
@@ -979,6 +1005,18 @@ export default function App() {
   );
 }
 
+function noticeHeading(notice: UpdateNotice): string {
+  if (notice.kind === "ready") return `Nova versão ${notice.version}`;
+  return notice.title ?? "Atualização";
+}
+
+function coverSummary(result: CoverFetchResult): string {
+  if (result.found === 0 && result.missing === 0) return "Nenhuma capa nova.";
+  const capas = result.found === 1 ? "1 capa" : `${result.found} capas`;
+  const missing = result.missing === 1 ? "1 sem correspondência" : `${result.missing} sem correspondência`;
+  return `${capas}. ${missing}.`;
+}
+
 function buildMenu(screen: Screen, game: Game | undefined, emulatorSystem: boolean): MenuEntry[] {
   if (screen === "emulators") {
     return [
@@ -1000,6 +1038,7 @@ function buildMenu(screen: Screen, game: Game | undefined, emulatorSystem: boole
   }
   entries.push({ id: "emulators", label: "Emuladores" });
   if (emulatorSystem) {
+    entries.push({ id: "covers", label: "Baixar capas" });
     entries.push({ id: "launch-emulator", label: "Abrir emulador" });
     entries.push({ id: "options", label: "Opções" });
   }

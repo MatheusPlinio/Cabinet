@@ -1,6 +1,7 @@
 mod archive;
 mod catalog;
 mod commands;
+mod covers;
 mod db;
 mod emuconfig;
 mod iniutil;
@@ -30,6 +31,7 @@ pub fn run() {
             commands::games::create_game,
             commands::games::update_game,
             commands::games::delete_game,
+            commands::games::fetch_covers,
             commands::emulators::list_emulator_profiles,
             commands::emulators::list_emulators,
             commands::emulators::create_emulator,

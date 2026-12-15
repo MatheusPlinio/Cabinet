@@ -9,7 +9,8 @@ App local no Windows para abrir jogos e emuladores que a pessoa já instalou.
 
 - Interface em português, com as frases escritas direto nos componentes.
 - Biblioteca, capas e sessões ficam na pasta de dados do app nesta máquina.
-- Não baixar jogo, ROM, BIOS, crack ou capa da internet.
+- Não baixar jogo, ROM, BIOS ou crack da internet.
+- Capas de jogos já cadastrados podem ser baixadas de thumbnails.libretro.com, uma imagem por jogo, para a pasta de capas do app.
 - Os emuladores DuckStation, PCSX2 e Snes9x podem ser baixados do release oficial no GitHub, em zip ou 7z, para a pasta de dados do app.
 - Não guardar senha, token ou cookie.
 - Não importar Steam, Epic, GOG nem scraper sem pedido explícito.
