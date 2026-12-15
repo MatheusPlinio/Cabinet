@@ -1,0 +1,24 @@
+---
+description: Limites do launcher pessoal de jogos
+alwaysApply: true
+---
+
+# Launcher pessoal
+
+App local no Windows para abrir jogos e emuladores que a pessoa já instalou.
+
+- Interface em português, com as frases escritas direto nos componentes.
+- Biblioteca, capas e sessões ficam na pasta de dados do app nesta máquina.
+- Não baixar jogo, ROM, BIOS, crack ou capa da internet.
+- Os emuladores DuckStation, PCSX2 e Snes9x podem ser baixados do release oficial no GitHub, em zip ou 7z, para a pasta de dados do app.
+- Não guardar senha, token ou cookie.
+- Não importar Steam, Epic, GOG nem scraper sem pedido explícito.
+- Jogar manda só o id. O Rust lê o cadastro e abre o processo.
+
+```ts
+// ❌ a tela monta o comando
+invoke("launch", { exe, args })
+
+// ✅
+launchGame(id)
+```

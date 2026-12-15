@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#a33a4a"/>
+  <g transform="translate(46 16) scale(0.34)"><path d="M-28 -28 H28 M-28 0 H28 M-28 28 H28 M-28 -28 V28 M0 -28 V28 M28 -28 V28" fill="none" stroke="#f7f4ee" stroke-width="4"/></g>
+  <text x="32" y="40" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">PS3</text>
+</svg>

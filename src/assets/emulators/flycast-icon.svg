@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#e06a22"/>
+  <g transform="translate(46 16) scale(0.34)"><rect x="-6" y="-34" width="12" height="68" transform="rotate(28)" fill="#f7f4ee"/></g>
+  <text x="32" y="40" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700">DC</text>
+</svg>

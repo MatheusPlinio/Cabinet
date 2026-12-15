@@ -1,0 +1,24 @@
+---
+description: Interface do launcher
+globs: src/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Interface
+
+- A tela fala com o Rust só por `src/api/launcher.ts`. Componente não importa `invoke`.
+- A biblioteca vem do comando de listar. Não guardar jogos em `localStorage`.
+- Visual de console: carrossel de sistemas, depois carrossel de jogos, fundo com a capa e faixa de dicas. Sem kit de componentes.
+- O controle Xbox, no USB ou no Bluetooth, usa as mesmas ações do teclado. A leitura fica na Gamepad API, em `src/input`.
+- Textos da interface em português.
+- Lançar chama `launchGame(id)`. Caminhos vão no cadastro, não numa linha de comando.
+
+```tsx
+// ❌
+import { invoke } from "@tauri-apps/api/core";
+await invoke("launch_game", { exe: game.exePath, args: game.arguments });
+
+// ✅
+import { launchGame } from "../api/launcher";
+await launchGame(game.id);
+```

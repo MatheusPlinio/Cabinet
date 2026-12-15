@@ -1,0 +1,24 @@
+---
+description: Núcleo Rust do launcher
+globs: src-tauri/**/*.rs
+alwaysApply: false
+---
+
+# Núcleo Rust
+
+- SQL só em `src-tauri/src/db.rs`. Comandos só validam, copiam capa e chamam o banco.
+- `launch_game` recebe o id, carrega o cadastro e devolve erro curto em português.
+- Abrir processo com `Command::new(exe)` e argumentos já separados. Sem `cmd.exe`, PowerShell ou `bash`.
+- `{rom}` entra como um argumento só, depois de separar o template. Não concatenar numa string de shell.
+- Recusar shell, `.bat`, `.cmd` e atalho `.lnk`.
+- Conferir se o executável existe antes de iniciar.
+
+```rust
+// ❌
+Command::new("cmd").args(["/C", line]).spawn()
+
+// ✅
+let mut command = Command::new(exe);
+command.args(split_args(arguments)?);
+command.spawn()
+```

@@ -1,0 +1,50 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Conferir versão
+        shell: pwsh
+        run: |
+          $config = Get-Content -Raw src-tauri/tauri.conf.json | ConvertFrom-Json
+          $expected = "v$($config.version)"
+          if ($expected -ne "${{ github.ref_name }}") {
+            Write-Error "A tag ${{ github.ref_name }} não é a versão $($config.version) do app."
+            exit 1
+          }
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Cabinet ${{ github.ref_name }}
+          releaseBody: "Atualização do Cabinet. Quem já instalou recebe pelo próprio app."
+          releaseDraft: false
+          prerelease: false
+          updaterJsonPreferNsis: true

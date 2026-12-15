@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#2f9a52"/>
+  <g transform="translate(46 16) scale(0.34)"><circle cx="-18" cy="0" r="7" fill="#f7f4ee"/><circle cx="0" cy="0" r="7" fill="#f7f4ee"/><circle cx="18" cy="0" r="7" fill="#f7f4ee"/></g>
+  <text x="32" y="40" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700">GBA</text>
+</svg>

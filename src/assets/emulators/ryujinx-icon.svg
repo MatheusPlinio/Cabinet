@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#d24a4a"/>
+  <g transform="translate(46 16) scale(0.34)"><path d="M-30 10 A32 32 0 1 1 30 10" fill="none" stroke="#f7f4ee" stroke-width="6"/></g>
+  <text x="32" y="40" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700">NX</text>
+</svg>

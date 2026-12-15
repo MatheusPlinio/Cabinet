@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380">
+  <defs>
+    <linearGradient id="ps-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a4458"/>
+      <stop offset="1" stop-color="#141820"/>
+    </linearGradient>
+    <linearGradient id="ps-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eceff4"/>
+      <stop offset="0.55" stop-color="#c5cad3"/>
+      <stop offset="1" stop-color="#8d949f"/>
+    </linearGradient>
+    <radialGradient id="ps-lid" cx="42%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#f7f8fa"/>
+      <stop offset="1" stop-color="#9aa2ad"/>
+    </radialGradient>
+  </defs>
+  <rect width="300" height="380" fill="url(#ps-bg)"/>
+  <ellipse cx="150" cy="248" rx="118" ry="18" fill="#000" opacity="0.28"/>
+  <rect x="36" y="118" width="228" height="128" rx="22" fill="url(#ps-body)"/>
+  <rect x="48" y="130" width="204" height="104" rx="14" fill="#d7dbe2"/>
+  <circle cx="176" cy="182" r="46" fill="url(#ps-lid)" stroke="#6e7682" stroke-width="3"/>
+  <circle cx="176" cy="182" r="16" fill="#a8b0ba"/>
+  <circle cx="176" cy="182" r="6" fill="#3c434d"/>
+  <path d="M150 150h52" stroke="#eef1f5" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="74" cy="158" r="8" fill="#3c434d"/>
+  <circle cx="74" cy="158" r="3.5" fill="#7dffb3"/>
+  <rect x="62" y="184" width="26" height="9" rx="4" fill="#5c6572"/>
+  <rect x="62" y="202" width="26" height="9" rx="4" fill="#5c6572"/>
+  <rect x="108" y="210" width="34" height="12" rx="3" fill="#4a5260"/>
+  <rect x="148" y="210" width="34" height="12" rx="3" fill="#4a5260"/>
+</svg>

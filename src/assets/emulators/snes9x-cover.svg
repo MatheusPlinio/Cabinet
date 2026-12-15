@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380">
+  <defs>
+    <linearGradient id="snes-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4d78"/>
+      <stop offset="1" stop-color="#1a1424"/>
+    </linearGradient>
+    <linearGradient id="snes-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3f1f6"/>
+      <stop offset="1" stop-color="#c8c4d0"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="380" fill="url(#snes-bg)"/>
+  <ellipse cx="150" cy="236" rx="124" ry="16" fill="#000" opacity="0.28"/>
+  <rect x="28" y="132" width="244" height="92" rx="16" fill="url(#snes-body)"/>
+  <rect x="108" y="118" width="84" height="22" rx="4" fill="#6a6478"/>
+  <rect x="118" y="112" width="64" height="14" rx="3" fill="#4e4860"/>
+  <circle cx="58" cy="178" r="14" fill="#2a2733"/>
+  <circle cx="96" cy="178" r="14" fill="#2a2733"/>
+  <circle cx="188" cy="166" r="10" fill="#7a4ea3"/>
+  <circle cx="210" cy="186" r="10" fill="#4aa3c7"/>
+  <circle cx="232" cy="166" r="10" fill="#3caa62"/>
+  <circle cx="254" cy="186" r="10" fill="#e2b23a"/>
+  <rect x="150" y="196" width="36" height="10" rx="5" fill="#8e88a0"/>
+  <rect x="196" y="196" width="36" height="10" rx="5" fill="#8e88a0"/>
+</svg>

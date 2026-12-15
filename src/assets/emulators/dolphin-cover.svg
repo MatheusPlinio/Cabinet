@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#128f86"/>
+      <stop offset="1" stop-color="#082422"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="380" fill="url(#g)"/>
+  <g transform="translate(214 78) scale(1.4)"><path d="M-34 0 Q-17 -18 0 0 T34 0" fill="none" stroke="#f7f4ee" stroke-width="6"/></g>
+  <text x="28" y="220" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="78" font-weight="700">GC</text>
+</svg>
