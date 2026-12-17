@@ -9,6 +9,7 @@ import {
   fetchCovers,
   gameToInput,
   installCatalogEmulator,
+  importRoms,
   launchEmulator,
   checkAppUpdate,
   dismissAppUpdate,
@@ -19,12 +20,14 @@ import {
   listEmulators,
   listGames,
   onInstallProgress,
+  pickPath,
   relaunchApp,
   toggleFullscreen,
   updateEmulator,
   updateGame,
   type CatalogEmulator,
   type CoverFetchResult,
+  type ImportRomsResult,
   type Emulator,
   type EmulatorInput,
   type EmulatorProfile,
@@ -37,6 +40,7 @@ import { ConsoleMenu, type MenuEntry } from "./components/ConsoleMenu";
 import { CoverFace } from "./components/CoverFace";
 import { EmulatorForm, EmulatorPanel } from "./components/EmulatorPanel";
 import { GameForm } from "./components/GameForm";
+import { ImportFolder } from "./components/ImportFolder";
 import { SystemFace, systemCover } from "./components/SystemFace";
 import { PadIcon } from "./components/PadIcon";
 import { activateFocused, cycleFocus, focusables, padScope, stepSelect } from "./input/focus";
@@ -53,7 +57,8 @@ type Screen = "systems" | "games" | "emulators";
 type InputDevice = "pc" | "pad";
 type Editor =
   | { kind: "game"; mode: GameKind; game: Game | null }
-  | { kind: "emulator"; emulator: Emulator | null };
+  | { kind: "emulator"; emulator: Emulator | null }
+  | { kind: "import" };
 type Pending = {
   message: string;
   run: () => Promise<void>;
@@ -347,6 +352,29 @@ export default function App() {
     void dismissAppUpdate();
   }
 
+  async function importFolder(emulatorId: string) {
+    if (updateRef.current?.kind === "progress") return;
+    setEditor(null);
+    setMenuOpen(false);
+    setError(null);
+    let folder: string | null;
+    try {
+      folder = await pickPath("directory");
+    } catch (cause) {
+      setUpdateNotice({ kind: "message", title: "Importar", text: errorMessage(cause) });
+      return;
+    }
+    if (!folder) return;
+    setUpdateNotice({ kind: "progress", title: "Importar", label: "Lendo a pasta…" });
+    try {
+      const result = await importRoms(emulatorId, folder);
+      await refresh();
+      setUpdateNotice({ kind: "message", title: "Importar", text: importSummary(result) });
+    } catch (cause) {
+      setUpdateNotice({ kind: "message", title: "Importar", text: errorMessage(cause) });
+    }
+  }
+
   async function downloadCovers(emulatorId: string) {
     if (updateRef.current?.kind === "progress") return;
     setMenuOpen(false);
@@ -480,6 +508,28 @@ export default function App() {
     if (entry.id === "add-emulated") {
       setMenuOpen(false);
       setEditor({ kind: "game", mode: "emulated", game: null });
+      return;
+    }
+    if (entry.id === "import-roms") {
+      setMenuOpen(false);
+      if (updateRef.current?.kind === "progress") return;
+      if (emulators.length === 0) {
+        setUpdateNotice({
+          kind: "message",
+          title: "Importar",
+          text: "Cadastre um emulador antes de importar.",
+        });
+        return;
+      }
+      if (optionsSystem?.kind === "emulator") {
+        void importFolder(optionsSystem.emulatorId);
+        return;
+      }
+      if (emulators.length === 1) {
+        void importFolder(emulators[0].id);
+        return;
+      }
+      setEditor({ kind: "import" });
       return;
     }
     if (entry.id === "edit" && selectedGame) {
@@ -915,6 +965,13 @@ export default function App() {
           }}
         />
       ) : null}
+      {editor?.kind === "import" ? (
+        <ImportFolder
+          emulators={emulators}
+          onClose={() => setEditor(null)}
+          onChoose={(emulatorId) => void importFolder(emulatorId)}
+        />
+      ) : null}
       {editor?.kind === "emulator" ? (
         <EmulatorForm
           key={editor.emulator?.id ?? "new-emulator"}
@@ -1010,6 +1067,16 @@ function noticeHeading(notice: UpdateNotice): string {
   return notice.title ?? "Atualização";
 }
 
+function importSummary(result: ImportRomsResult): string {
+  if (result.added === 0 && result.skipped === 0) return "Nenhuma ROM desse emulador nessa pasta.";
+  const already =
+    result.skipped === 1 ? "1 já estava na biblioteca." : `${result.skipped} já estavam na biblioteca.`;
+  if (result.added === 0) return `Nenhum jogo novo. ${already}`;
+  const added = result.added === 1 ? "1 jogo adicionado." : `${result.added} jogos adicionados.`;
+  if (result.skipped === 0) return added;
+  return `${added} ${already}`;
+}
+
 function coverSummary(result: CoverFetchResult): string {
   if (result.found === 0 && result.missing === 0) return "Nenhuma capa nova.";
   const capas = result.found === 1 ? "1 capa" : `${result.found} capas`;
@@ -1027,6 +1094,7 @@ function buildMenu(screen: Screen, game: Game | undefined, emulatorSystem: boole
   const entries: MenuEntry[] = [
     { id: "add-native", label: "Adicionar jogo" },
     { id: "add-emulated", label: "Adicionar emulado" },
+    { id: "import-roms", label: "Importar pasta" },
   ];
   if (screen === "games" && game) {
     entries.unshift({ id: "play", label: "Jogar" });

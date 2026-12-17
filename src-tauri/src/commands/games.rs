@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::Path;
 
 use tauri::{AppHandle, Emitter, State};
@@ -6,6 +7,7 @@ use crate::covers;
 use crate::db::{self, Db};
 use crate::launch;
 use crate::models::{Game, GameDraft, GameInput};
+use crate::scan;
 
 #[derive(Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -67,6 +69,84 @@ pub fn update_game(
     )?;
     db::update_game(&conn, &id, &draft, cover_path.as_deref())?;
     db::game(&conn, &id)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportRomsResult {
+    pub added: u32,
+    pub skipped: u32,
+}
+
+#[tauri::command]
+pub async fn import_roms(
+    state: State<'_, Db>,
+    emulator_id: String,
+    folder: String,
+) -> Result<ImportRomsResult, String> {
+    let emulator_id = emulator_id.trim().to_string();
+    if emulator_id.is_empty() {
+        return Err("Emulador não encontrado.".into());
+    }
+    let folder = folder.trim().to_string();
+    let (profile_id, platform, already) = {
+        let conn = db::lock(&state)?;
+        let emulator = db::emulator(&conn, &emulator_id)?;
+        let already = rom_keys(&conn)?;
+        (emulator.profile_id, emulator.platform, already)
+    };
+    let scan = tauri::async_runtime::spawn_blocking(move || {
+        scan::collect(Path::new(&folder), &profile_id, &already)
+    })
+    .await
+    .map_err(|_| "Não foi possível ler a pasta.".to_string())??;
+
+    let mut conn = db::lock(&state)?;
+    if !db::emulator_exists(&conn, &emulator_id)? {
+        return Err("Emulador não encontrado.".into());
+    }
+    let current = rom_keys(&conn)?;
+    let mut skipped = scan.skipped;
+    let mut rows = Vec::new();
+    for rom in scan.found {
+        let key = scan::path_key(Path::new(&rom.path));
+        if current.contains(&key) {
+            skipped = skipped.saturating_add(1);
+            continue;
+        }
+        if !Path::new(&rom.path).is_file() {
+            continue;
+        }
+        rows.push((
+            uuid::Uuid::new_v4().to_string(),
+            GameDraft {
+                title: rom.title,
+                platform: platform.trim().to_string(),
+                kind: "emulated".to_string(),
+                exe_path: None,
+                rom_path: Some(rom.path),
+                emulator_id: Some(emulator_id.clone()),
+                arguments: None,
+                working_dir: None,
+                cover_source: None,
+                favorite: false,
+            },
+        ));
+    }
+    let created_at = timestamp();
+    db::insert_games(&mut conn, &rows, &created_at)?;
+    let added = u32::try_from(rows.len()).unwrap_or(u32::MAX);
+    Ok(ImportRomsResult { added, skipped })
+}
+
+fn rom_keys(conn: &rusqlite::Connection) -> Result<HashSet<String>, String> {
+    let mut keys = HashSet::new();
+    for game in db::list_games(conn)? {
+        if let Some(path) = game.rom_path {
+            keys.insert(scan::path_key(Path::new(&path)));
+        }
+    }
+    Ok(keys)
 }
 
 #[tauri::command]

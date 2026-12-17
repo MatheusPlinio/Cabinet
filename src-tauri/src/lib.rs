@@ -10,6 +10,7 @@ mod launch;
 mod models;
 mod pad;
 mod profiles;
+mod scan;
 
 use tauri::Manager;
 
@@ -31,6 +32,7 @@ pub fn run() {
             commands::games::create_game,
             commands::games::update_game,
             commands::games::delete_game,
+            commands::games::import_roms,
             commands::games::fetch_covers,
             commands::emulators::list_emulator_profiles,
             commands::emulators::list_emulators,

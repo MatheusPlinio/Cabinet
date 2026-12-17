@@ -86,6 +86,18 @@ pub fn game(conn: &Connection, id: &str) -> Result<Game, String> {
         .ok_or_else(|| "Jogo não encontrado.".to_string())
 }
 
+pub fn insert_games(conn: &mut Connection, rows: &[(String, GameDraft)], created_at: &str) -> Result<(), String> {
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let tx = conn.transaction().map_err(db_err)?;
+    for (id, draft) in rows {
+        insert_game(&tx, id, draft, None, created_at)?;
+    }
+    tx.commit().map_err(db_err)?;
+    Ok(())
+}
+
 pub fn insert_game(conn: &Connection, id: &str, draft: &GameDraft, cover_path: Option<&str>, created_at: &str) -> Result<(), String> {
     conn.execute(
         "INSERT INTO games (

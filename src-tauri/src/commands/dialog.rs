@@ -1,11 +1,7 @@
 use tauri::AppHandle;
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
-const ROM_EXTENSIONS: &[&str] = &[
-    "iso", "bin", "cue", "chd", "zip", "7z", "rvz", "wbfs", "gcm", "nsp", "xci", "cia", "3ds", "cci",
-    "gba", "gbc", "gb", "nds", "sfc", "smc", "nes", "n64", "z64", "v64", "md", "gen", "sms", "pce",
-    "cdi", "gdi", "wad", "wux", "cso", "xex", "zar",
-];
+use crate::scan::ROM_EXTENSIONS;
 
 #[tauri::command]
 pub async fn pick_path(app: AppHandle, kind: String) -> Result<Option<String>, String> {

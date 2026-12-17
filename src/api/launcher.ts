@@ -172,6 +172,15 @@ export function createGame(input: GameInput): Promise<Game> {
   return invoke("create_game", { input });
 }
 
+export type ImportRomsResult = {
+  added: number;
+  skipped: number;
+};
+
+export function importRoms(emulatorId: string, folder: string): Promise<ImportRomsResult> {
+  return invoke("import_roms", { emulatorId, folder });
+}
+
 export function updateGame(id: string, input: GameInput): Promise<Game> {
   return invoke("update_game", { id, input });
 }
